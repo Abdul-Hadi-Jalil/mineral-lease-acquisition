@@ -1,0 +1,63 @@
+# ---------------------------------------------------------------------------
+# Never commit client data, owner data or secrets.
+# Only code, SQL migrations, config templates and project docs belong in git.
+# ---------------------------------------------------------------------------
+
+# Secrets / local environment
+.env
+*.env
+.env.*
+*.pem
+*.key
+credentials*
+secrets*
+
+# Client files: county records with owner names, operator prospect maps, reports, work log
+Client incoming files/
+Client outgoing files/
+Keith and Arthur/
+
+# Local data downloads (state parcel layer, well registry with owner names)
+data_check/
+
+# Client correspondence
+docs/client messages.docx
+
+# Data / office / map files anywhere (outputs of the loaders and report scripts)
+*.xlsx
+*.xls
+*.csv
+*.docx
+*.pdf
+*.zip
+*.geojson
+*.shp
+*.shx
+*.dbf
+*.prj
+*.sbn
+*.sbx
+*.cpg
+
+# Claude Code local settings (machine-specific paths)
+.claude/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Personal / internal project notes (not for sharing)
+context.md
+PROJECT_STATUS.md
+REQUIREMENTS.md
+DECISIONS_LOG.md
+docs/

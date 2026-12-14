@@ -1,0 +1,18 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "LandCo AWS (via tunnel, read-only)",
+      "Group": "LandCo",
+      "Host": "127.0.0.1",
+      "Port": 15432,
+      "MaintenanceDB": "landco",
+      "Username": "landco_readonly",
+      "SSLMode": "require",
+      "Comment": "AWS RDS landco-db through the SSM tunnel (see db/README.md). Open the tunnel first. Password: AWS Secrets Manager > landco/db/landco_readonly.",
+      "ConnectionParameters": {
+        "sslmode": "require",
+        "connect_timeout": 15
+      }
+    }
+  }
+}

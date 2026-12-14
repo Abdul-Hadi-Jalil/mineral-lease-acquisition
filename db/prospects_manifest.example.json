@@ -1,0 +1,10 @@
+{
+  "_comment": "Example only. Copy to db/prospects_manifest.json and point the paths at your shapefiles. Optional keys: 'records' = which shapes of the file to take (1-based; default all), 'kind' = 'prospect' (default) or 'lease_boundary' (land already leased), 'name' = area name (default '<PROSPECT> Tier <n>').",
+  "prospects": [
+    {"prospect": "PROSPECT A", "tier": 1, "shp": "shapefiles/ProspectA/Tier1.shp"},
+    {"prospect": "PROSPECT A", "tier": 2, "shp": "shapefiles/ProspectA/Tier2.shp"},
+    {"prospect": "PROSPECT B", "tier": 3, "records": [1], "shp": "shapefiles/ProspectB/Tier3.shp"},
+    {"prospect": "PROSPECT B", "kind": "lease_boundary", "records": [2],
+     "name": "PROSPECT B - old buy outline (already leased)", "shp": "shapefiles/ProspectB/Tier3.shp"}
+  ]
+}
