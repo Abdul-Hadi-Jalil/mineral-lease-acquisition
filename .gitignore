@@ -60,4 +60,5 @@ context.md
 PROJECT_STATUS.md
 REQUIREMENTS.md
 DECISIONS_LOG.md
-docs/
+docs/*
+!docs/diagrams/

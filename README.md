@@ -6,6 +6,11 @@ decision maker, and feeds them to the CRM for lease outreach.
 > Showcase copy of a real client project. Client, operator, prospect names and cloud identifiers have been
 > replaced (e.g. `landco`, `PROSPECT A`, `123456789012`). No client data is included – only code.
 
+![Architecture](docs/diagrams/architecture.png)
+
+More diagrams in [docs/diagrams](docs/diagrams/README.md): [script sequence diagrams](docs/diagrams/sequence-diagrams.md)
+and [feature diagrams](docs/diagrams/feature-diagrams.md) (data layers, owner matching, prospect tiers, data model).
+
 ## What it does
 
 1. **Loads county records** – fixed-width tax rolls (layout reverse-engineered, none was provided), parcel and
