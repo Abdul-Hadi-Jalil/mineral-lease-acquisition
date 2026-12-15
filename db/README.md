@@ -1,5 +1,7 @@
 # LandCo database – how to run
 
+Run every command below from this code folder. Client files and `data_check\` sit one level up (`..\`), outside git.
+
 Database: private RDS PostgreSQL 17 + PostGIS (`landco-db`, us-east-2). Passwords are in
 AWS Secrets Manager (`landco/db/*` and the RDS-managed master secret) – never in files.
 
@@ -25,7 +27,7 @@ uv run --no-project --python 3.12 --with "psycopg[binary]" python db\loader\migr
 ## 3. Load a county (repeatable – files already loaded are skipped)
 
 ```powershell
-uv run --no-project --python 3.12 --with "psycopg[binary]" --with openpyxl python db\loader\run_all.py "Lincoln files" data_check\parcels_Lincoln_111.geojson
+uv run --no-project --python 3.12 --with "psycopg[binary]" --with openpyxl python db\loader\run_all.py "..\Lincoln files" ..\data_check\parcels_Lincoln_111.geojson
 ```
 File names must follow the county's export names (`<County>_RealTaxesExport_*.txt`,
 `<county>_GISExport_Parcel_*.xlsx`, `<county>_GISExport_DistrictData_*.xlsx`,
@@ -34,7 +36,7 @@ File names must follow the county's export names (`<County>_RealTaxesExport_*.tx
 ### Counties without county files yet (state parcel layer only)
 Load just the state layer file, then build:
 ```powershell
-uv run --no-project --python 3.12 --with "psycopg[binary]" --with openpyxl python db\loader\load_files.py data_check\parcels_McPherson_117.geojson
+uv run --no-project --python 3.12 --with "psycopg[binary]" --with openpyxl python db\loader\load_files.py ..\data_check\parcels_McPherson_117.geojson
 cd db\loader; uv run --no-project --python 3.12 --with "psycopg[binary]" python build_core.py
 ```
 `build_core.py` creates these parcels from the state layer (shape, legal, section/township/range, acres, assessed

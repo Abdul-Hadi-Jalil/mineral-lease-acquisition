@@ -39,6 +39,7 @@ from shapely.validation import make_valid
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "db" / "prospects_manifest.json"
+DATA_ROOT = ROOT.parent   # client files live outside the code folder; manifest paths are relative to it
 EQUAL_AREA = 5070          # NAD83 / Conus Albers, for acres
 SQM_PER_ACRE = 4046.8564224
 NEBRASKA = pyproj.aoi.AreaOfInterest(-104.06, 39.99, -95.30, 43.01)   # picks the right datum grid
@@ -116,7 +117,7 @@ def load(conn, item, info, sha, dry):
         batch = cur.execute(
             """INSERT INTO meta.load_batch (county_fips, source_kind, file_name, file_sha256, file_bytes, row_count, notes)
                VALUES (NULL, 'prospect_shape', %s, %s, %s, %s, %s) RETURNING batch_id""",
-            (item["shp"], sha, pathlib.Path(ROOT / item["shp"]).stat().st_size, len(info["raw"]),
+            (item["shp"], sha, pathlib.Path(DATA_ROOT / item["shp"]).stat().st_size, len(info["raw"]),
              name + (f" (shapes {item['records']} of {info['total']})" if item.get("records") else "")),
         ).fetchone()[0]
         for row_no, attrs, gj in info["raw"]:
@@ -153,7 +154,7 @@ def main():
         conn = dbconn.connect("landco_loader")
     try:
         for item in items:
-            shp = ROOT / item["shp"]
+            shp = DATA_ROOT / item["shp"]
             info = read_shapefile(shp, item.get("records"))
             sha = fingerprint(shp, item.get("records"))
             b = info["geom"].bounds

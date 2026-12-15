@@ -26,7 +26,7 @@ from shapely.geometry import Point, shape
 
 import dbconn
 
-WELLS_DIR = Path(__file__).resolve().parents[2] / "data_check"
+WELLS_DIR = Path(__file__).resolve().parents[3] / "data_check"   # data lives outside the code folder
 
 ROWS = """
 SELECT a.prospect, a.tier, CASE m.county WHEN 'mcpherson' THEN 'McPherson' ELSE initcap(m.county) END AS county, m.parcel_id, m.plss_key, p.legal_description,
