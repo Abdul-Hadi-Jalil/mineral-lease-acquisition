@@ -1,0 +1,84 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: LandCo - private storage for scanned county documents (deed PDFs and raw pages)
+
+# Separate stack so the foundation stack (database, admin server) is never touched by storage changes.
+# Deploy:
+#   aws cloudformation deploy --stack-name landco-documents --template-file infra/documents_storage.yaml \
+#     --capabilities CAPABILITY_IAM --parameter-overrides AdminRoleName=<role> DataKeyArn=<key arn> \
+#     --profile landco --region us-east-2
+
+Parameters:
+  AdminRoleName:
+    Type: String
+    Description: Name of the admin server role from the foundation stack (gets read/write on this bucket only)
+  DataKeyArn:
+    Type: String
+    Description: ARN of the project data KMS key (foundation stack output DataKeyArn)
+
+Resources:
+  DocumentsBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub landco-documents-${AWS::AccountId}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: aws:kms
+              KMSMasterKeyID: !Ref DataKeyArn
+            BucketKeyEnabled: true
+      VersioningConfiguration:
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-old-versions
+            Status: Enabled
+            NoncurrentVersionExpiration: { NoncurrentDays: 90 }
+            AbortIncompleteMultipartUpload: { DaysAfterInitiation: 7 }
+      Tags: [{ Key: Name, Value: landco-documents }]
+
+  DocumentsBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref DocumentsBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: HttpsOnly
+            Effect: Deny
+            Principal: "*"
+            Action: s3:*
+            Resource:
+              - !GetAtt DocumentsBucket.Arn
+              - !Sub ${DocumentsBucket.Arn}/*
+            Condition: { Bool: { aws:SecureTransport: "false" } }
+
+  AdminDocumentsAccess:
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyName: documents-bucket-read-write
+      Roles: [!Ref AdminRoleName]
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action: s3:ListBucket
+            Resource: !GetAtt DocumentsBucket.Arn
+          - Effect: Allow
+            Action: [s3:GetObject, s3:PutObject]
+            Resource: !Sub ${DocumentsBucket.Arn}/*
+          - Effect: Allow
+            Action: [kms:GenerateDataKey, kms:Decrypt]
+            Resource: !Ref DataKeyArn
+
+Outputs:
+  DocumentsBucketName:
+    Value: !Ref DocumentsBucket
