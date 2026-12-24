@@ -177,8 +177,10 @@ def load_file(conn, p):
             if bad:
                 raise SystemExit(f"{p.name}: {len(bad)} lines are not {TL.LINE_LENGTH} chars (first: line {bad[0]})")
             insert_rows(cur, raw_table, [dict(batch_id=batch, line_no=n, line=l) for n, l in enumerate(lines, 1)])
-            insert_rows(cur, "staging.tax_roll",
-                        [dict(batch_id=batch, line_no=n, county_fips=fips, **TL.parse(l)) for n, l in enumerate(lines, 1)])
+            rows = [dict(batch_id=batch, line_no=n, county_fips=fips, **TL.parse(l)) for n, l in enumerate(lines, 1)]
+            for r in rows:
+                r["parcel_id"] = TL.shape_parcel_id(fips, r["parcel_id"])
+            insert_rows(cur, "staging.tax_roll", rows)
             count = len(lines)
 
         elif kind in ("gis_parcel", "district"):

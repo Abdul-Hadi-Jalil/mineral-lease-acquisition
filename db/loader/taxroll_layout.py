@@ -67,6 +67,18 @@ def _int(s):
     return int(s) if s and s.isdigit() else None
 
 
+# Lincoln (FIPS 111): the tax file writes parcel 0000010.00 as 000001000 (no dot). The state parcel
+# layer and our core.parcel rows use the dotted form, so the tax-roll id is converted to it.
+DOTTED_ID_COUNTIES = {"111"}
+
+
+def shape_parcel_id(county_fips, parcel_id):
+    """Return the parcel id in the form the state parcel layer uses for this county."""
+    if parcel_id and str(county_fips).zfill(3) in DOTTED_ID_COUNTIES and parcel_id.isdigit() and len(parcel_id) == 9:
+        return parcel_id[:7] + "." + parcel_id[7:]
+    return parcel_id
+
+
 def parse(line):
     """Return the staging.tax_roll columns for one line."""
     f = {k: _cut(line, k) for k in FIELDS}
