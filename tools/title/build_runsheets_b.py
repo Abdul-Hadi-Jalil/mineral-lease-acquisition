@@ -23,7 +23,7 @@ How
 
 Usage (code folder, tunnel open; loader rights to write):
   uv run --no-project --python 3.12 --with "psycopg[binary]" --with openpyxl python tools/title/build_runsheets_b.py \
-      --index-run full-20261230 --deed-run deed-20261231 --run rs-20261231 --out ..\\data_check\\Runsheets_B.xlsx
+      --index-run full-20261230 keith-sheet-20261228 --deed-run deed-20261231 --run rs-20261231 --out ..\\data_check\\Runsheets_B.xlsx
   [--dry-run]  build and write the Excel only, no database changes
 """
 import argparse
@@ -59,7 +59,7 @@ ORDER BY p.county_fips, p.township, p.range, p.section, a.tier"""
 INDEX_SQL = """
 SELECT row_id, county, township, range, section, s3_key, page_no, line_no, tract, instrument_type, book, page,
        instrument_date, filing_date, grantor, grantee, remarks, agree, flags
-FROM deeds.tract_index_row WHERE run_label = %s AND section IS NOT NULL"""
+FROM deeds.tract_index_row WHERE run_label = ANY(%s) AND section IS NOT NULL"""
 
 
 # ---------- small helpers ----------
@@ -244,7 +244,8 @@ def load_db_docs(c):
 # ---------- build ----------
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--index-run", required=True)
+    ap.add_argument("--index-run", nargs="+", required=True,
+                    help="one or more index runs, e.g. full-20261230 keith-sheet-20261228")
     ap.add_argument("--deed-run", default="")
     ap.add_argument("--run", required=True, help="run_label written to the 019 tables")
     ap.add_argument("--out", required=True, help="Excel review file")
@@ -254,7 +255,7 @@ def main():
 
     with dbconn.connect("landco_readonly") as c:
         area = {(f, t, r, s): (p, tier) for f, t, r, s, p, tier in c.execute(AREA_SQL)}
-        cur = c.execute(INDEX_SQL, (a.index_run,))
+        cur = c.execute(INDEX_SQL, (list(a.index_run),))
         cols = [d.name for d in cur.description]
         idx = [dict(zip(cols, r)) for r in cur.fetchall()]
         docs = load_db_docs(c)
